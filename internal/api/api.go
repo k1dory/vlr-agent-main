@@ -50,6 +50,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/sub/", s.handleSub)                          // client subscription URL
 	mux.HandleFunc("/v1/links", s.guardLinks(s.handleLinks))      // ERP: a person's portal link by email
 	mux.HandleFunc("/v1/authentik/event", s.handleAuthentikEvent) // Authentik auto-revoke webhook
+	// Unknown /v1 paths must never fall through to the portal below: the proxy
+	// publishes /v1/* without forward-auth, so PortalHeader is untrusted there.
+	mux.HandleFunc("/v1/", http.NotFound)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
