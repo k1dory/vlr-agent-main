@@ -18,6 +18,11 @@
 {$PORTAL_DOMAIN} {
 	encode gzip
 
+	# Identity headers are only trusted when forward_auth (below) sets them. Drop
+	# whatever the client sent, on every route, before any handler runs — otherwise
+	# anyone could pose as another user on the paths that skip forward-auth.
+	request_header -X-Authentik-*
+
 	handle /sub/* {
 		reverse_proxy agent:8443
 	}
